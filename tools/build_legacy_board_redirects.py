@@ -13,6 +13,12 @@ ROUTES = [
 # Confirmed from the archived CMS navigation. Retired sections lead to their
 # relevant current listing, never to an unverified post with the same numeric ID.
 STATIC_ROUTES = {
+    # Archived CMS titles verified 2026-11-09 against current project subtitles.
+    '20000008030': '/research/project/170.html',  # Student competency XAI.
+    '20000008115': '/research/project/183.html',  # Vascular intervention on-device AI.
+    '20000008029': '/research/project/167.html',  # VR dementia biomarkers.
+    '20000008024': '/research/project/173.html',  # Securities early-warning AI.
+    '20000008028': '/research/project/165.html',  # EEG neurofeedback media art.
     '20000007611': '/about/index.html',
     '20000008769': '/board/index.html',  # Lab log: same news in the initial Git version.
     '20000007966': '/about/facility.html',
@@ -28,6 +34,15 @@ STATIC_ROUTES = {
     '20000005608': '/research/index.html',
     '20000008054': '/research/index.html',
 }
+
+
+# Malformed URLs observed in Search Console. Reuse the matching CMS route,
+# including its post-ID handling, so detail query strings are not lost.
+NULL_ROUTES = (
+    '20000008703', '20000008725', '20000004988', '20000007966',
+    '20000007611', '20000008160', '20000008039', '20000007599',
+    '20000007648', '20000008769', '20000008704', '20000008022',
+)
 
 
 def static_page(destination):
@@ -80,6 +95,11 @@ def build():
         path = ROOT / 'subList' / board / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(static_page(destination), encoding='utf-8')
+    for board in NULL_ROUTES:
+        source = ROOT / 'subList' / board / 'index.html'
+        path = ROOT / 'null' / 'subList' / board / 'index.html'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(source.read_bytes())
     for path, destination in [('about/lab-log.html', '/board/index.html'),
                               ('research/seminars.html', '/research/index.html')]:
         (ROOT / path).write_text(static_page(destination), encoding='utf-8')
