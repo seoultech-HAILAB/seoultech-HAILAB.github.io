@@ -46,7 +46,7 @@ LEGACY = re.compile(r"^(board|research)/(news|gallery|vlog|project|video)-\d+\.h
 # assets(데모 앱은 자족적이다)와 tools 는 페이지가 아니다.
 PAGES = []
 for _base, _dirs, _files in os.walk(ROOT):
-    _dirs[:] = [d for d in _dirs if d not in ("assets", "tools") and not d.startswith(".")]
+    _dirs[:] = [d for d in _dirs if d not in ("assets", "tools", "output") and not d.startswith(".")]
     for f in _files:
         # 구글·네이버 소유확인 파일은 페이지가 아니다 — 내용이 한 글자라도 바뀌면
         # 확인이 깨지므로 tidy 도, 사이트맵도 건드리지 않는다.
