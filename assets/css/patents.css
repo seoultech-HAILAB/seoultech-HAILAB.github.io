@@ -1,3 +1,8 @@
+.patlist .pat:target {
+  scroll-margin-top: 12rem;
+  outline: 2px solid var(--navy-line);
+  outline-offset: -2px;
+}
 .pat-record {
   display: block;
   color: inherit;

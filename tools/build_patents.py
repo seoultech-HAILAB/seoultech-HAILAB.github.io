@@ -64,6 +64,10 @@ def patent_titles(p):
             % (e(url), headings % (title, (subtitle + " " + hint).strip())))
 
 
+def patent_id(p):
+    return "patent-" + p["filed_no"]
+
+
 def item(p, no):
     """News 목록과 같은 짜임 — [번호][특허명][연도].
     번호는 가장 오래된 것이 1번이라 새 특허가 늘어도 아래가 밀리지 않는다."""
@@ -79,25 +83,30 @@ def item(p, no):
                  % (e(url), e(later["filed_no"]), e(later["status_en"]), e(later["checked_on"])))
     cls = "tag on" if p["status"] == "registered" else "tag"
     return (
-        '<li class="pat" data-year="%s"><span class="pno">%d</span><div>'
+        '<li class="pat" id="%s" data-year="%s"><span class="pno">%d</span><div>'
         "%s"
         '<p class="inv">%s</p>'
         '<p class="meta"><span class="%s">%s</span>%s</p>'
         '<p class="assignee">%s</p>%s'
         '</div><span class="pat_y">%s</span></li>'
-        % (e(p["year"]), no, patent_titles(p), e(p.get("inventors_en") or p["inventors"]),
+        % (e(patent_id(p)), e(p["year"]), no, patent_titles(p), e(p.get("inventors_en") or p["inventors"]),
            cls, LABEL[p["status"]], nums, e(p.get("assignee_en") or p["assignee"]), note, e(p["year"]))
     )
 
 
-def main():
-    data = json.loads(io.open(os.path.join(ROOT, "tools", "patents_data.json"),
-                              encoding="utf-8").read())
+def load_patents():
+    with io.open(os.path.join(ROOT, "tools", "patents_data.json"), encoding="utf-8") as f:
+        data = json.load(f)
     pats = data["patents"]
     # 최신 사건부터. 같은 해면 등록 > 출원·공개 > 출원 순으로.
     rank = {"registered": 0, "pending": 1, "filed": 2}
     pats.sort(key=lambda p: (p["year"], -rank[p["status"]],
                              p.get("reg_on") or p.get("filed_on") or ""), reverse=True)
+    return pats
+
+
+def main():
+    pats = load_patents()
 
     p = os.path.join(ROOT, "about", "patents.html")
     s = io.open(p, encoding="utf-8").read()

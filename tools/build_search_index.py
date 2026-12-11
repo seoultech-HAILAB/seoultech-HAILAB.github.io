@@ -19,6 +19,8 @@ import json
 import os
 import posixpath
 import re
+from build_list_pages import per_of
+from build_patents import load_patents, patent_id
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -35,7 +37,6 @@ skipped_conflict = []
 PAGES = {
     "about/index.html": ("Research Area", "About"),
     "about/facility.html": ("Facility", "About"),
-    "about/patents.html": ("Patent", "About"),
     "members/index.html": ("Professor", "Members"),
     "members/researcher.html": ("Researcher", "Members"),
     "members/alumni.html": ("Alumni", "Members"),
@@ -201,6 +202,29 @@ def main():
     for mpath, label, msection, malias in MENU:
         recs.append({"t": label + " 페이지", "p": mpath, "s": msection,
                      "pt": label, "a": malias})
+
+    recs.extend([
+        {"t": "Join Us", "p": "about/join.html", "s": "About", "pt": "Join Us",
+         "a": "recruitment recruiting admissions how to apply application openings "
+              "join the lab join our lab graduate students undergraduate researchers"},
+        {"t": "모집 안내", "p": "about/join.ko.html", "s": "About", "pt": "모집 안내",
+         "a": "모집안내 연구실 지원 대학원 지원 연구실 모집 대학원생 모집 학부연구생 모집 입학 지원 방법"},
+    ])
+    # 목록과 동일한 정렬과 쪽 크기를 사용해 검색 결과에서 해당 행으로 바로 이동한다.
+    per_page = per_of('<ol class="patlist">')
+    for pos, p in enumerate(load_patents()):
+        page = pos // per_page + 1
+        path = "about/patents.html" if page == 1 else f"about/patents/{page}/index.html"
+        titles = list(dict.fromkeys(t for t in (p["title"], p.get("title_en")) if t))
+        terms = []
+        for key, label in (("filed_no", "출원번호"), ("reg_no", "등록번호")):
+            if p.get(key):
+                n = p[key]
+                terms.extend((f"{label} {n}", n.replace("-", "")))
+        if p.get("reg_no"):
+            terms.append(f'제{p["reg_no"]}호')
+        recs.append({"t": " · ".join(titles), "p": path + "#" + patent_id(p),
+                     "s": "About", "pt": "Patent", "a": " ".join(terms)})
 
     # 1) 고정 페이지 — 목록 항목은 상세 글로 연결
     for path, (title, section) in PAGES.items():
