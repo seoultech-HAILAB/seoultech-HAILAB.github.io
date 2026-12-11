@@ -34,3 +34,16 @@ class ProjectPeriodTests(unittest.TestCase):
                     dates = listing.xpath('//article[.//h4/a[@href=$a or @href=$b]]/div/time/text()',
                                           a=f'project/{project}.html', b=f'../project/{project}.html')
                     self.assertEqual(dates, [f'{start[:7]} – {end[:7]}'])
+
+    def test_months_in_faculty_project_history(self):
+        history = html.parse(str(ROOT / 'members/index.html'))
+        for project, name in {
+            '166': 'Arts & Technology Grant',
+            '169': 'AI-based Education Research Grant',
+            '175': 'Visualization of Digital Twin Pilot Model and Synthetic Data Collection Services',
+        }.items():
+            with self.subTest(project=project):
+                (item,) = history.xpath('//li[starts-with(., $year) and contains(., $name) and not(.//li)]',
+                                       year=PERIODS[project][0][:4], name=name)
+                start, end = PERIODS[project]
+                self.assertTrue(item.text_content().startswith(f'{start[:7]}. ~ {end[:7]}.,'))
