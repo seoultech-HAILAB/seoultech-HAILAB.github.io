@@ -6,7 +6,8 @@
   "고친 뒤: python tools/build_patents.py",
   "title_en / inventors_en / assignee_en: 영문 표기. 페이지는 영문을 제목으로, 한글 제목은 부제로 찍는다.",
   "title_en_source: 'KIPO (Google Patents)' 는 공개·등록공보의 영문 제목 그대로, 'translation' 은 미공개 건이라 우리가 옮긴 것, 'patent application' 은 출원서에 기재된 영문 제목.",
-  "10-2026-0110254는 사용자가 제공한 출원번호통지서 및 특허출원서(출원일 2026.06.17)로 확인."
+  "10-2026-0110254는 사용자가 제공한 출원번호통지서 및 특허출원서(출원일 2026.06.17)로 확인.",
+  "10-2023-0105821의 등록번호와 등록일은 특허증(제10-3047892호, 2026.11.09)으로 확인."
  ],
  "patents": [
   {
@@ -174,12 +175,14 @@
    "title": "VR 바이오마커를 활용한 설명 가능한 인공지능 기반의 알츠하이머 치매 조기 진단 및 예후 예측 시스템과 그 방법",
    "inventors": "서경원, 박보겸",
    "assignee": "서울과학기술대학교 산학협력단",
-   "status": "pending",
-   "year": "2023",
+   "status": "registered",
+   "year": "2026",
    "filed_no": "10-2023-0105821",
    "filed_on": "2023.08.11",
    "open_no": "10-2025-0024380",
    "open_on": "2025.02.18",
+   "reg_no": "10-3047892",
+   "reg_on": "2026.11.09",
    "title_en": "Explainable AI (XAI)-based System for Early Diagnosis and Predicting Prognosis of Alzheimer's Disease Using VR Biomarkers, and Method thereof",
    "inventors_en": "Kyoungwon Seo, Bogyeom Park",
    "assignee_en": "Seoul National University of Science and Technology Industry-Academic Cooperation Foundation",
