@@ -4,7 +4,7 @@
 
     python tools/build_projects.py
 
-카드 하나: 그림(진행 중이면 Ongoing 칩) · 기간 · 제목 · 한 줄 소개 · 지원기관 로고+이름 · 금액 ·
+카드 하나: 그림과 과제 상태 · 기간 · 제목 · 한 줄 소개 · 지원기관 로고+이름 · 금액 ·
 키워드 둘 · 화살표. 소개와 키워드는 tools/projects_data.json 에 적어 둔다.
 과제의 사실 자료(제목·기간·역할·지원기관·금액·그림)는 카드에 이미 있는 것을 읽어
 data-role / data-sponsor / data-short 속성에 옮겨 둔다 — build_home.py, build_areas.py 가 거기서 읽는다.
@@ -36,7 +36,6 @@ def facts(a):
     seq, title = re.search(r'<h4><a href="project/(\d+)\.html">(.*?)</a>', a, re.S).groups()
     img = re.search(r'<img src="(\.\./[^"]+)"', a).group(1)
     tm = plain(re.search(r"<time[^>]*>(.*?)</time>", a, re.S).group(1))
-    on = 'class="tag on"' in a
     d = dict(re.findall(r'data-(role|sponsor|short)="([^"]*)"', a))
     if "sponsor" not in d:                       # 옛 카드: 칩에서
         chips = [plain(c) for c in re.findall(r'<span class="tag">(.*?)</span>', a, re.S)]
@@ -45,7 +44,7 @@ def facts(a):
         d = {k: html.unescape(v) for k, v in d.items()}
     year, status = re.search(r'data-year="(\d+)" data-status="(\w+)"', a).groups()
     ko = re.search(r'<p class="proj_ko">(.*?)</p>', a, re.S)
-    return dict(seq=seq, title=title, img=img, when=tm, on=on, year=year, status=status,
+    return dict(seq=seq, title=title, img=img, when=tm, year=year, status=status,
                 role=d.get("role", ""), sponsor=d.get("sponsor", ""), short=d.get("short", ""), ko=plain(ko.group(1)) if ko else "")
 
 def card(f):
@@ -66,7 +65,8 @@ def card(f):
             '<p class="proj_tags">%s<a class="pub_go" href="%s" aria-label="Open project"><span aria-hidden="true">→</span></a></p>'
             '</div></article>'
             % (f["year"], f["status"], e(f["role"]), e(f["sponsor"]), e(f["short"]),
-               href, f["img"], '<span class="tag on">Ongoing</span>' if f["on"] else "",
+               href, f["img"], ('<span class="tag on">Ongoing</span>' if f["status"] == "ongoing"
+                                else '<span class="tag">Completed</span>'),
                e(when), href, f["title"], ('<p class="proj_ko">%s</p>' % e(f["ko"])) if f["ko"] else "",
                e(p["desc"]), sp, e(short), ('<b class="proj_amt">%s</b>' % amt) if amt else "",
                "".join('<span class="tag">%s</span>' % e(t) for t in p["tags"]), href))
@@ -78,6 +78,9 @@ def main():
         return card(facts(m.group(0)))
     s = re.sub(r'<article class="proj".*?</article>', sub, s, flags=re.S)
     statuses = re.findall(r'<article class="proj"[^>]*data-status="(\w+)"', s)
+    for status in ("ongoing", "completed"):
+        s = re.sub(r'(<button\b[^>]*\bdata-val="' + status + r'"[^>]*>)[^<]*(</button>)',
+                   lambda m: f"{m[1]}{status.title()} ({statuses.count(status)}){m[2]}", s)
     description = ('서울과학기술대학교 인간중심 인공지능 연구실(HAI Lab)의 연구 프로젝트 %d건(진행 중 %d건). '
                    'Agentic AI, Physical AI, AI for Social Good 관련 과제를 소개합니다.'
                    % (len(statuses), statuses.count('ongoing')))

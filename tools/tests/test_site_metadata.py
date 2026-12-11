@@ -10,6 +10,19 @@ from build_publication_highlights import render
 
 
 class SiteMetadataTests(unittest.TestCase):
+    def test_project_badges_and_filter_counts_match_the_list(self):
+        for path in ("research/index.html", "research/2/index.html", "research/3/index.html"):
+            with self.subTest(path=path):
+                doc = html.parse(str(ROOT / path))
+                cards = doc.xpath('//article[@class="proj"]')
+                for status in ("ongoing", "completed"):
+                    group = [card for card in cards if card.get("data-status") == status]
+                    label = doc.xpath('//div[@data-axis="status"]/button[@data-val=$s]/text()', s=status)
+                    self.assertEqual(label, [f"{status.title()} ({len(group)})"])
+                    for card in group:
+                        badge = card.xpath('./a[@class="proj_img"]/span/text()')
+                        self.assertEqual(badge, [status.title()])
+
     def test_project_description_matches_cards(self):
         doc = html.parse(str(ROOT / 'research/index.html'))
         total = len(doc.xpath('//article[@class="proj"]'))
