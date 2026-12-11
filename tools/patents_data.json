@@ -7,7 +7,8 @@
   "title_en / inventors_en / assignee_en: 영문 표기. 페이지는 영문을 제목으로, 한글 제목은 부제로 찍는다.",
   "title_en_source: 'KIPO (Google Patents)' 는 공개·등록공보의 영문 제목 그대로, 'translation' 은 미공개 건이라 우리가 옮긴 것, 'patent application' 은 출원서에 기재된 영문 제목.",
   "10-2026-0110254는 사용자가 제공한 출원번호통지서 및 특허출원서(출원일 2026.06.17)로 확인.",
-  "10-2023-0105821의 등록번호와 등록일은 특허증(제10-3047892호, 2026.11.09)으로 확인."
+  "10-2023-0105821의 등록번호와 등록일은 특허증(제10-3047892호, 2026.11.09)으로 확인.",
+  "10-2023-0190057의 등록번호·등록일과 최종권리자(장완수, 김대중)는 2026.12.11 KIPRIS 서지정보 및 등록 이후 인명정보에서 확인."
  ],
  "patents": [
   {
@@ -130,15 +131,17 @@
    "title": "인공 지능 기술을 사용한 학생 역량 리포트 생성 방법 및 장치",
    "inventors": "서경원, 이동엽, 송채영",
    "assignee": "장완수, 김대중",
-   "status": "pending",
-   "year": "2023",
+   "status": "registered",
+   "year": "2026",
    "filed_no": "10-2023-0190057",
    "filed_on": "2023.12.22",
    "open_no": "10-2025-0098590",
    "open_on": "2025.07.01",
+   "reg_no": "10-3057752",
+   "reg_on": "2026.11.30",
    "title_en": "Method and apparatus for generating student competency report using artificial intelligence technology",
    "inventors_en": "Kyoungwon Seo, Dongyub Lee, Chaeyoung Song",
-   "assignee_en": "Wansoo Jang, EXD Labs Inc.",
+   "assignee_en": "Wansoo Jang, Daejung Kim",
    "title_en_source": "KIPO (Google Patents)"
   },
   {
