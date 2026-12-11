@@ -37,8 +37,8 @@ class PatentLinkTests(unittest.TestCase):
 
     def test_later_application_has_its_own_link_and_status(self):
         data = dict(title="Priority filing", inventors="Inventor", assignee="Owner",
-                    status="filed", filed_no="10-2023-0186214", filed_on="2023.12.19", year="2023",
-                    later_application={"filed_no": "10-2024-0128115",
+                    status="filed", filed_no="10-2000-0000001", filed_on="2000.12.19", year="2000",
+                    later_application={"filed_no": "10-2001-0000002",
                                        "status_en": "Refused after re-examination",
                                        "checked_on": "2026.12.11"})
         el = html.fromstring(item(data, 1))
@@ -46,7 +46,7 @@ class PatentLinkTests(unittest.TestCase):
         links = el.xpath(".//a")
         self.assertEqual(len(links), 1)
         self.assertEqual(links[0].get("href"), "https://www.kipris.or.kr/khome/detail/"
-                         "newWindow.do?right=kpat&applno=1020240128115")
-        self.assertIn("10-2024-0128115", links[0].text_content())
+                         "newWindow.do?right=kpat&applno=1020010000002")
+        self.assertIn("10-2001-0000002", links[0].text_content())
         self.assertIn("Refused after re-examination", links[0].getparent().text_content())
         self.assertEqual(el.xpath(".//p[@class='meta']/span[1]/text()"), ["Filed"])
