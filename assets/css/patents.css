@@ -25,3 +25,11 @@
   border-color: var(--navy);
   color: white;
 }
+@media (max-width: 600px) {
+  .patlist .pat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .patlist .pat_y { text-align: start; }
+  .patlist .pnum { white-space: normal; }
+}
