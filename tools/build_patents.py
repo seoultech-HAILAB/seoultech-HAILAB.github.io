@@ -43,6 +43,23 @@ def numbers(p):
     return []
 
 
+def patent_titles(p):
+    title = e(p.get("title_en") or p["title"])
+    subtitle = e(p["title"]) if p.get("title_en") else ""
+    headings = '<h4>%s</h4><p class="pat_ko">%s</p>'
+    application = p.get("filed_no", "")
+    if not ((p.get("open_no") or p.get("reg_no")) and
+            re.fullmatch(r"10-[0-9]{4}-[0-9]{7}", application)):
+        return headings % (title, subtitle)
+
+    url = ("https://www.kipris.or.kr/khome/detail/newWindow.do?right=kpat&applno="
+           + application.replace("-", ""))
+    hint = '<span class="pat-source">KIPRIS <span aria-hidden="true">↗</span></span>'
+    return ('<a class="pat-record" href="%s" target="_blank" rel="noopener noreferrer" '
+            'title="View patent record on KIPRIS (opens in a new tab)">%s</a>'
+            % (e(url), headings % (title, (subtitle + " " + hint).strip())))
+
+
 def item(p, no):
     """News 목록과 같은 짜임 — [번호][특허명][연도].
     번호는 가장 오래된 것이 1번이라 새 특허가 늘어도 아래가 밀리지 않는다."""
@@ -51,13 +68,12 @@ def item(p, no):
     cls = "tag on" if p["status"] == "registered" else "tag"
     return (
         '<li class="pat" data-year="%s"><span class="pno">%d</span><div>'
-        "<h4>%s</h4>"
-        '<p class="pat_ko">%s</p>'
+        "%s"
         '<p class="inv">%s</p>'
         '<p class="meta"><span class="%s">%s</span>%s</p>'
         '<p class="assignee">%s</p>%s'
         '</div><span class="pat_y">%s</span></li>'
-        % (e(p["year"]), no, e(p.get("title_en") or p["title"]), e(p["title"] if p.get("title_en") else ""), e(p.get("inventors_en") or p["inventors"]),
+        % (e(p["year"]), no, patent_titles(p), e(p.get("inventors_en") or p["inventors"]),
            cls, LABEL[p["status"]], nums, e(p.get("assignee_en") or p["assignee"]), note, e(p["year"]))
     )
 

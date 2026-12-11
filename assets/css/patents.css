@@ -1,0 +1,27 @@
+.pat-record {
+  display: block;
+  color: inherit;
+  border-radius: 4px;
+}
+.pat-source {
+  display: inline-block;
+  margin-inline-start: .35em;
+  padding: 0 .55em;
+  border: 1px solid var(--navy-line);
+  border-radius: 999px;
+  color: var(--navy);
+  font-size: var(--t-label);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pat-record:is(:hover, :focus-visible) h4 {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.pat-record:is(:hover, :focus-visible) .pat-source {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
