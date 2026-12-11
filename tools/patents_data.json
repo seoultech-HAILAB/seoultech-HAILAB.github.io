@@ -214,6 +214,11 @@
    "year": "2023",
    "filed_no": "10-2023-0186214",
    "filed_on": "2023.12.19",
+   "later_application": {
+    "filed_no": "10-2024-0128115",
+    "status_en": "Refused after re-examination",
+    "checked_on": "2026.12.11"
+   },
    "title_en": "AI Analysis Method and Apparatus for Competency-Tailored Teacher Training in Debate Classes",
    "inventors_en": "Kyoungwon Seo, Doo Soung Choi, Dongyub Lee",
    "assignee_en": "Seoul National University of Science and Technology Industry-Academic Cooperation Foundation",

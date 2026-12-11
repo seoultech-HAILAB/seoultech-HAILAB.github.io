@@ -43,17 +43,21 @@ def numbers(p):
     return []
 
 
+def kipris_url(application):
+    if not re.fullmatch(r"10-[0-9]{4}-[0-9]{7}", application):
+        return ""
+    return ("https://www.kipris.or.kr/khome/detail/newWindow.do?right=kpat&applno="
+            + application.replace("-", ""))
+
+
 def patent_titles(p):
     title = e(p.get("title_en") or p["title"])
     subtitle = e(p["title"]) if p.get("title_en") else ""
     headings = '<h4>%s</h4><p class="pat_ko">%s</p>'
-    application = p.get("filed_no", "")
-    if not ((p.get("open_no") or p.get("reg_no")) and
-            re.fullmatch(r"10-[0-9]{4}-[0-9]{7}", application)):
+    url = kipris_url(p.get("filed_no", ""))
+    if not url or not (p.get("open_no") or p.get("reg_no")):
         return headings % (title, subtitle)
 
-    url = ("https://www.kipris.or.kr/khome/detail/newWindow.do?right=kpat&applno="
-           + application.replace("-", ""))
     hint = '<span class="pat-source">KIPRIS <span aria-hidden="true">↗</span></span>'
     return ('<a class="pat-record" href="%s" target="_blank" rel="noopener noreferrer" '
             'title="View patent record on KIPRIS (opens in a new tab)">%s</a>'
@@ -65,6 +69,14 @@ def item(p, no):
     번호는 가장 오래된 것이 1번이라 새 특허가 늘어도 아래가 밀리지 않는다."""
     nums = "".join('<span class="pnum">%s</span>' % x for x in numbers(p))
     note = '<p class="pnote">%s</p>' % e(p["note"]) if p.get("note") else ""
+    later = p.get("later_application")
+    if later and (url := kipris_url(later["filed_no"])):
+        note += ('<p class="pnote">This filing is the basis for '
+                 '<a class="pat-source" href="%s" target="_blank" rel="noopener noreferrer" '
+                 'title="Open the later application on KIPRIS (opens in a new tab)">'
+                 'KIPRIS · Later application %s <span aria-hidden="true">↗</span></a>. '
+                 'KIPRIS listed the later application as “%s” on %s.</p>'
+                 % (e(url), e(later["filed_no"]), e(later["status_en"]), e(later["checked_on"])))
     cls = "tag on" if p["status"] == "registered" else "tag"
     return (
         '<li class="pat" data-year="%s"><span class="pno">%d</span><div>'
