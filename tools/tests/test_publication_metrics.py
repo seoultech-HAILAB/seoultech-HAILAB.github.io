@@ -1,6 +1,7 @@
-"""Verify publication highlights against individual records and the ILE news announcement."""
+"""Verify publication highlights and news announcements against the paper-level JCR records."""
 import json
 import math
+import re
 import statistics
 import unittest
 from collections import Counter
@@ -12,6 +13,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PublicationMetricTests(unittest.TestCase):
+    def test_news_ranks_match_the_papers_they_cover(self):
+        papers = json.loads((ROOT / 'tools/jcr_data.json').read_bytes())['papers']
+        index = json.loads((ROOT / 'tools/post_index.json').read_bytes())['news2']
+        headlines = {int(row['seq']): row['title'] for row in index}
+        for paper in papers:
+            for news_id in paper.get('news_ids', []):
+                with self.subTest(news_id=news_id, paper=paper['title']):
+                    doc = html.parse(str(ROOT / f'board/news/{news_id}.html'))
+                    title = doc.xpath('string(//article//h3)')
+                    self.assertEqual(title, headlines[news_id])
+                    self.assertIn(paper['quartile'], title)
+                    body = doc.xpath('//*[@class="post_body"]')[0].text_content()
+                    english, korean = body.split('한국어', 1)
+                    top = math.ceil(100 * paper['rank'] / paper['total'])
+                    # Only ranks within the top decile have whole-percentage badges.
+                    expected = {str(top)} if top <= 10 else set()
+                    for text, label in [(title, 'Top'), (english, 'Top'), (korean, '상위')]:
+                        self.assertEqual(set(re.findall(label + r'\s*(\d+)\s*%', text, re.I)), expected)
+                    for quartile in re.findall(r'\bQ[1-4]\b', body):
+                        self.assertEqual(quartile, paper['quartile'])
+
     def test_highlights_and_filters(self):
         ranks = json.loads((ROOT / 'tools/jcr_data.json').read_bytes())['papers']
         indexed = [r for r in ranks if r['edition'] in ('SCIE', 'SSCI')]
