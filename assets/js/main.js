@@ -12,7 +12,7 @@
     try { localStorage.setItem(languageKey, "ko"); } catch (error) {}
   }
   function updateLanguageLinks() {
-    document.querySelectorAll('a[href]').forEach(function (link) {
+    document.querySelectorAll('a[href]:not([hreflang])').forEach(function (link) {
       if (link.closest('.join_language') || link.getAttribute('href').startsWith('#')) return;
       var url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;

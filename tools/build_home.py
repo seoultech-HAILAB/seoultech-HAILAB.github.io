@@ -50,11 +50,11 @@ AREAS = [
      ["Healthcare & Well-being", "Education & Learning", "Accessibility & Inclusion", "Future of Work"]),
 ]
 
-def head(kicker, title, sub, more_href, more_txt):
+def head(kicker, title, sub, more_href, more_txt, *, hreflang=None):
     # 회색 한 줄 설명(sub)은 첫 화면에서 빼기로 했다 — 값은 받되 찍지 않는다
     return ('<div class="hm_head"><div><span class="hm_kicker">%s</span><h2>%s</h2></div>'
-            '<a class="hm_more" href="%s">%s <span aria-hidden="true">→</span></a></div>'
-            % (kicker, title, more_href, more_txt))
+            '<a class="hm_more" href="%s"%s>%s <span aria-hidden="true">→</span></a></div>'
+            % (kicker, title, more_href, ' hreflang="%s"' % e(hreflang) if hreflang else "", more_txt))
 
 def build_areas():
     cards = []
@@ -69,7 +69,7 @@ def build_areas():
     return ('<section class="hm hm--areas" aria-label="What we explore">'
             + head("Our Research", "What We Explore",
                    "Advancing Human-Centered AI through three complementary research directions.",
-                   "about/index.html", "View All Research Areas")
+                   "about/index.html", "View All Research Areas", hreflang="en")
             + '<div class="hm_areas">%s</div></section>' % "".join(cards))
 
 # ───────────────────────── 2. 대표 과제 ─────────────────────────
