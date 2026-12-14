@@ -29,7 +29,13 @@ def badges(d):
     out.append('<span class="bdg %s">%s</span>' % ("bdg-q1" if d["quartile"] == "Q1" else "bdg-plain", d["quartile"]))
     pct = d["rank"] / d["total"] * 100
     if d.get("note"): out.append('<span class="bdg bdg-top">%s</span>' % html.escape(d["note"]))
-    elif pct <= 10: out.append('<span class="bdg bdg-top">Top %d%%</span>' % math.ceil(pct))
+    elif pct <= 10:
+        detail = ""
+        if d["jcr"] != d["year"]:
+            detail = ' title="%s"' % html.escape(
+                "%d JCR · %s · JIF rank %d/%d (%.2f%%)"
+                % (d["jcr"], d["category"], d["rank"], d["total"], pct), quote=True)
+        out.append('<span class="bdg bdg-top"%s>Top %d%%</span>' % (detail, math.ceil(pct)))
     return "".join(out), pct
 
 def main():
@@ -53,8 +59,8 @@ def main():
     q1, top = round(cnt["q1"] / cnt["j"] * 100), round(cnt["top"] / cnt["j"] * 100)
     s = re.sub(r'(<span class="pubhi_num">)\d+%(</span></div><p class="pubhi_lab">Q1 Journal)', lambda m: "%s%d%%%s" % (m.group(1), q1, m.group(2)), s, count=1)
     s = re.sub(r'(<span class="pubhi_num">)\d+%(</span></div><p class="pubhi_lab">Top 5% Journal)', lambda m: "%s%d%%%s" % (m.group(1), top, m.group(2)), s, count=1)
-    s = s.replace('<p class="pubhi_note">* Based on publications since 2021</p>',
-                  '<p class="pubhi_note">* Publications since 2021; journal ranks from the JCR of each publication year</p>')
+    s = re.sub(r'(<p class="pubhi_note">).*?(</p>)',
+               r'\g<1>Publications since 2021. Journal rankings use JCR data for the publication year when available, or the latest prior year.\g<2>', s, count=1)
     wr(p, s)
     print("JCR 배지: 학술지 %d편 · Q1 %d편 (%d%%) · Top 5%% %d편 (%d%%)" % (cnt["j"], cnt["q1"], q1, cnt["top"], top))
 
