@@ -23,6 +23,25 @@ class LabSearchTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(self.hits(query)[0]["p"], path)
 
+    def test_publication_search_links_to_each_paper_on_its_visible_page(self):
+        works = json.loads((ROOT / "tools/fwci_data.json").read_bytes())["works"]
+        records = {r["t"]: r for r in self.index if r["p"].startswith("publications/") and "#" in r["p"]}
+        self.assertCountEqual(records, [work["title"] for work in works])
+        for work in works:
+            with self.subTest(title=work["title"]):
+                result = records[work["title"]]
+                path, anchor = urldefrag(result["p"])
+                doc = html.parse(str(ROOT / path))
+                rows = doc.xpath('//li[@class="pub"]')
+                page = int(doc.xpath('//nav[@class="pager"]/@data-page')[0])
+                visible = rows[(page-1)*10:page*10]
+                (row,) = [item for item in visible if item.get("id") == anchor]
+                self.assertEqual(row.find(".//h4").text_content(), work["title"])
+                for author in row.xpath('string(.//p[@class="authors"])').split(","):
+                    self.assertIn(result, self.hits(author.strip()))
+                if work.get("doi"):
+                    self.assertIn(result, self.hits("https://doi.org/" + work["doi"]))
+
     def test_patent_titles_and_numbers_reach_the_same_visible_record(self):
         data = json.loads((ROOT / "tools/patents_data.json").read_bytes())["patents"]
         for pat in data:

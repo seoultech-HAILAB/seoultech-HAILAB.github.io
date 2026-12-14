@@ -19,6 +19,7 @@ import json
 import os
 import posixpath
 import re
+from lxml import html as lxml_html
 from build_list_pages import per_of
 from build_patents import load_patents, patent_id
 
@@ -144,27 +145,25 @@ def person_lines(body):
                 bits.append("· " + mint)
             yield " ".join(bits)
 
-# 논문도 카드처럼 한 줄로 담는다. 제목만 담으면 저자 이름으로는 검색이 안 되고,
-# 챗봇도 어떤 논문이 중요한지(수상·저널 등급) 알 길이 없다.
-PUB = re.compile(r'<li class="pub" data-year="(\d+)"[^>]*>(.*?)</li>', re.S)
-
-
-def pub_lines(body):
-    for m in PUB.finditer(body):
-        year, c = m.group(1), m.group(2)
-        def pick(pat):
-            g = re.search(pat, c, re.S)
-            return clean(g.group(1)) if g else ""
-        title = pick(r"<h4>(.*?)</h4>")
-        if not title:
-            continue
-        authors = pick(r'<p class="authors">(.*?)</p>')
-        venue = pick(r'<p class="venue">(.*?)</p>')
-        bdgs = " ".join(clean(b) for b in re.findall(r'<span class="bdg[^"]*">(.*?)</span>', c))
-        line = "(%s) %s — %s / %s" % (year, title, authors, venue)
-        if bdgs:
-            line += " ★" + bdgs
-        yield title, line[:240]
+def publication_records(source, aliases):
+    with open(os.path.join(ROOT, "tools", "fwci_data.json"), encoding="utf-8") as f:
+        doi_by_title = {w["title"]: w["doi"] for w in json.load(f)["works"] if w.get("doi")}
+    (listing,) = lxml_html.fromstring(source).xpath('//ol[@class="publist"]')
+    per_page = per_of('<ol class="publist">')
+    for pos, row in enumerate(listing.findall("li")):
+        title = row.find(".//h4").text_content()
+        authors = row.find('.//p[@class="authors"]').text_content()
+        page = pos // per_page + 1
+        path = "publications/index.html" if page == 1 else f"publications/{page}/index.html"
+        terms = [authors, row.find('.//p[@class="venue"]').text_content(), row.get("data-year")]
+        terms.extend(row.xpath('.//p[@class="pub_m"]/span/text()'))
+        terms.extend(alias for name, names in aliases.items() if name in authors for alias in names)
+        if title in doi_by_title:
+            terms.append("https://doi.org/" + doi_by_title[title])
+        if row.get("data-title-ko"):
+            terms.append(row.get("data-title-ko"))
+        yield {"t": title, "p": path + "#" + row.attrib["id"], "s": "Publications",
+               "pt": "Publications", "a": " ".join(terms)}
 
 
 def load_aliases():
@@ -238,11 +237,9 @@ def main():
         folder = path.rsplit("/", 1)[0]
         bare = set()
         if path.startswith("publications/"):
-            for title, line in pub_lines(body):
-                bare.add(title)          # 제목만 있는 조각은 아래에서 걸러진다
-                if (norm(line), path) not in seen_global:
-                    seen_global.add((norm(line), path))
-                    recs.append(rec_for(line, path, section, "Publications", aliases))
+            for record in publication_records(src, aliases):
+                bare.add(record["t"])
+                recs.append(record)
         for line in person_lines(body):
             # 이름만 남은 조각을 걸러내려면 이름 부분만 떼야 한다.
             # 줄 모양은 '이름 — 역할 · 관심분야' 인데 역할이나 관심분야가 없을 수도 있다.

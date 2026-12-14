@@ -714,6 +714,11 @@
 /* SSCI·SCIE·Q2 등 사실 표기 */
 .bdg-plain { background: #fff; color: var(--gray-ink); border-color: var(--gray-line); }
 
+.publist .pub:target {
+  scroll-margin-top: 12rem;
+  outline: 2px solid var(--navy-line);
+  outline-offset: -2px;
+}
 .publist .pub h4 {
   margin: 0 0 6px;
   font-size: var(--t-item); line-height: 1.5; font-weight: 700; color: var(--ink);

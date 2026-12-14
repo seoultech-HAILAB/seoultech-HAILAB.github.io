@@ -46,7 +46,7 @@
     if (!data || q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
     var lq = q.toLowerCase();
     var hits = [];
-    for (var i = 0; i < data.length && hits.length < 40; i++) {
+    for (var i = 0; i < data.length; i++) {
       // a 는 한글 표기 같은 숨은 검색어다 ('박보겸' 으로 'Bogyeom Park' 이 걸리게).
       // 색인은 만들어 두고 여기서 보지 않아 한글 이름 검색이 늘 0건이었다.
       var hay = data[i].t + " " + (data[i].a || "");
@@ -57,8 +57,7 @@
       box.hidden = false;
       return;
     }
-    var html = '<p class="ss_count">' + hits.length +
-               (hits.length === 40 ? "+ results" : " results") + '</p><ul class="ss_list">';
+    var html = '<p class="ss_count">' + hits.length + ' results</p><ul class="ss_list">';
     for (var j = 0; j < hits.length; j++) {
       var h = hits[j];
       html += '<li><a href="' + BASE + h.p + '">' +
