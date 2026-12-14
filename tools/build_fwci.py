@@ -50,13 +50,12 @@ def pubs():
             link=(re.search(r'class="pub_go" href="([^"]+)"', li) or [None, ""])[1]))
     return out
 
-def lookup(p):
+def lookup(p, doi):
     """OpenAlex 에서 한 편 찾기. (fwci, cited_by, openalex_id, how) — 못 찾으면 None"""
-    doi = doi_of(p["link"])
     if doi:
         try:
             w = get("https://api.openalex.org/works/https://doi.org/%s?mailto=%s" % (urllib.parse.quote(doi, safe="/"), MAILTO))
-            return dict(fwci=w.get("fwci"), cited=w.get("cited_by_count", 0), id=w.get("id"), how="doi", matched=w.get("display_name"))
+            return dict(fwci=w.get("fwci"), cited=w.get("cited_by_count", 0), id=w.get("id"), how="doi", matched=w.get("display_name"), doi=doi)
         except Exception:
             pass
     q = urllib.parse.quote(p["title"][:200])
@@ -67,15 +66,23 @@ def lookup(p):
     for w in d.get("results", []):
         sim = difflib.SequenceMatcher(None, (w.get("display_name") or "").lower(), p["title"].lower()).ratio()
         if sim >= 0.85 and abs(int(w.get("publication_year") or 0) - int(p["year"])) <= 1:
-            return dict(fwci=w.get("fwci"), cited=w.get("cited_by_count", 0), id=w.get("id"), how="title", matched=w.get("display_name"))
+            return dict(fwci=w.get("fwci"), cited=w.get("cited_by_count", 0), id=w.get("id"), how="title", matched=w.get("display_name"), doi=doi_of(w.get("doi")))
     return None
 
 def fetch():
+    previous = {}
+    if os.path.exists(DATA):
+        with io.open(DATA, encoding="utf-8") as source:
+            previous = {(r["title"], r["year"]): r for r in json.load(source)["works"]}
     rows = []
     for p in pubs():
-        r = lookup(p); time.sleep(0.2)
-        rows.append(dict(title=p["title"], year=p["year"], cat=p["cat"], doi=doi_of(p["link"]),
-                         **(r or dict(fwci=None, cited=None, id=None, how="none", matched=None))))
+        prior = previous.get((p["title"], p["year"]), {})
+        doi = doi_of(p["link"]) or prior.get("doi", "")
+        r = lookup(p, doi); time.sleep(0.2)
+        if prior.get("id") and (not r or r["id"] != prior["id"]):
+            raise RuntimeError("Could not confirm the previously matched OpenAlex work: " + p["title"])
+        rows.append(dict(title=p["title"], year=p["year"], cat=p["cat"],
+                         **(r or dict(fwci=None, cited=None, id=None, how="none", matched=None, doi=doi))))
         print("%-5s %-6s %s | %s" % (r["how"] if r else "none", ("%.2f" % r["fwci"]) if r and r["fwci"] is not None else "-", p["title"][:60], (r or {}).get("cited")))
     io.open(DATA, "w", encoding="utf-8", newline="\n").write(json.dumps(
         dict(source="OpenAlex (api.openalex.org)", fetched=time.strftime("%Y-%m-%d"), works=rows), ensure_ascii=False, indent=1) + "\n")

@@ -56,13 +56,19 @@ def main():
     s = re.sub(r'<li class="pub".*?</li>', fix, s, flags=re.S)
     for r in rows:
         if r["title"] not in used: print("  목록에 없는 자료: %s" % r["title"])
-    q1, top = round(cnt["q1"] / cnt["j"] * 100), round(cnt["top"] / cnt["j"] * 100)
-    s = re.sub(r'(<span class="pubhi_num">)\d+%(</span></div><p class="pubhi_lab">Q1 Journal)', lambda m: "%s%d%%%s" % (m.group(1), q1, m.group(2)), s, count=1)
-    s = re.sub(r'(<span class="pubhi_num">)\d+%(</span></div><p class="pubhi_lab">Top 5% Journal)', lambda m: "%s%d%%%s" % (m.group(1), top, m.group(2)), s, count=1)
+    for label, count in (("Q1 Journal Publications", cnt["q1"]), ("Top 5% Journal Publications", cnt["top"])):
+        percent = round(100 * count / cnt["j"])
+        pattern = (r'(<span class="pubhi_num">)\d+%(</span></div><p class="pubhi_lab">'
+                   + re.escape(label) + r'</p><p class="pubhi_sub">)[^<]*(</p>)')
+        s, changed = re.subn(pattern, lambda m: (
+            f'{m[1]}{percent}%{m[2]}{count} of {cnt["j"]} SSCI/SCIE-indexed journal articles{m[3]}'
+        ), s, count=1)
+        if changed != 1:
+            raise ValueError(f"Missing publication highlight: {label}")
     s = re.sub(r'(<p class="pubhi_note">).*?(</p>)',
                r'\g<1>Publications since 2021. Journal rankings use JCR data for the publication year when available, or the latest prior year.\g<2>', s, count=1)
     wr(p, s)
-    print("JCR 배지: 학술지 %d편 · Q1 %d편 (%d%%) · Top 5%% %d편 (%d%%)" % (cnt["j"], cnt["q1"], q1, cnt["top"], top))
+    print("JCR 배지: 학술지 %d편 · Q1 %d편 · Top 5%% %d편" % (cnt["j"], cnt["q1"], cnt["top"]))
 
 if __name__ == "__main__":
     main()

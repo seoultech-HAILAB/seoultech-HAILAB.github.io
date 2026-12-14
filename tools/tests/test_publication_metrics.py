@@ -23,6 +23,8 @@ class PublicationMetricTests(unittest.TestCase):
                 titles = [p.find('.//h4').text_content() for p in pubs]
                 self.assertEqual(len(titles), len(set(titles)))
                 self.assertCountEqual(titles, [r['title'] for r in works])
+                self.assertEqual({p.find('.//h4').text_content(): p.get('data-cat') for p in pubs},
+                                 {r['title']: r['cat'] for r in works})
                 journals = [p for p in pubs if p.get('data-cat') == 'international-journals']
                 self.assertEqual(len(journals), len(ranks))
                 for p in journals:
@@ -43,6 +45,13 @@ class PublicationMetricTests(unittest.TestCase):
                 expected = [str(len(pubs)), f'{100*q1/len(indexed):.0f}%', f'{100*top/len(indexed):.0f}%',
                             f'{100*chi/len(intl):.0f}%', f'{statistics.mean(vals):.1f}']
                 self.assertEqual(doc.xpath('//*[@class="pubhi_num"]/text()'), expected)
+                for label, count in [('Q1 Journal Publications', q1), ('Top 5% Journal Publications', top)]:
+                    detail = doc.xpath('//p[@class="pubhi_lab" and text()=$label]/following-sibling::p[1]/text()',
+                                       label=label)
+                    self.assertEqual(detail, [f'{count} of {len(indexed)} SSCI/SCIE-indexed journal articles'])
+                (abstract,) = doc.xpath('//li[.//a[contains(@href, "S0022-510X(23)00842-0")]]')
+                self.assertEqual(abstract.get('data-cat'), 'abstracts')
+                self.assertFalse(abstract.xpath('.//p[@class="pub_m"]/span'))
                 for attr in ('data-year', 'data-cat'):
                     for key, count in Counter(p.get(attr) for p in pubs).items():
                         (label,) = doc.xpath('//button[@data-val=$key]/text()', key=key)
